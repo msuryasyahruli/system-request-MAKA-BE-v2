@@ -1,0 +1,39 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Private keys and local TLS files
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+!/supabase-prod-ca.crt
+
+# Go build, debug and test outputs
+/bin/
+/api
+/migrate
+*.exe
+*.test
+__debug_bin*
+coverage.out
+coverage.html
+*.prof
+
+# Temporary files, logs and database backups
+/tmp/
+*.log
+*.dump
+*.backup
+*.sql.gz
+/backups/
+
+# Local editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
