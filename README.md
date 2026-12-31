@@ -46,7 +46,7 @@ go run ./cmd/migrate
 go run ./cmd/api
 ```
 
-Perintah migrasi memerlukan hak membuat skema, tabel, sequence, dan view. Empat migrasi bernomor di `internal/database/migrations` tercatat di `maka.schema_migrations`. Perintah bisa diulang dan tidak memuat contoh secara default. Gunakan skema `maka` khusus untuk aplikasi ini dan jangan tambahkan ke skema yang diekspos Supabase Data API. Buat supplier dan barang pertama melalui [API katalog](API.md#katalog-awal). Data dari API v1 dan browser tidak diimpor otomatis.
+Perintah migrasi memerlukan hak membuat skema, tabel, sequence, dan view. Migrasi bernomor di `internal/database/migrations` tercatat di `maka.schema_migrations`. Perintah bisa diulang dan tidak memuat contoh secara default. Gunakan skema `maka` khusus untuk aplikasi ini dan jangan tambahkan ke skema yang diekspos Supabase Data API. Buat supplier dan barang pertama melalui menu Katalog Sparepart atau [API katalog](API.md#katalog-awal). Data dari API v1 dan browser tidak diimpor otomatis.
 
 Server menggunakan port `8080` secara default. Untuk menggantinya, atur variabel lingkungan `PORT` sebelum menjalankan server, misalnya `$env:PORT = "9090"` di PowerShell.
 

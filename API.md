@@ -38,8 +38,11 @@ Lampiran disimpan dalam PostgreSQL sebagai `bytea`. Kolom `import_documents` di 
 
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| GET, POST | `/warehouse/suppliers` | Daftar nama supplier atau buat supplier |
+| GET, POST | `/warehouse/suppliers` | Daftar nama supplier aktif atau buat supplier |
+| GET | `/warehouse/suppliers?view=directory` | Kode, nama, kontak, status dan versi seluruh supplier |
+| PUT | `/warehouse/suppliers/{code}` | Perbarui nama, kontak dan status berdasarkan versi |
 | GET, POST | `/warehouse/parts` | Daftar barang atau buat barang dengan stok awal |
+| PUT | `/warehouse/parts/{code}` | Ubah nama, kategori, supplier, dan stok berdasarkan versi saat dibaca |
 | GET | `/warehouse/receivable-orders` | PO terbuka beserta supplier, gudang, dan jumlah pesanan per kode barang |
 | GET, POST | `/warehouse/{kind}` | Cari atau buat dokumen |
 | GET | `/warehouse/{kind}/{number}` | Detail dokumen, termasuk `data.values.items` dan opsi `nextStatuses` bila tersedia |
@@ -47,6 +50,12 @@ Lampiran disimpan dalam PostgreSQL sebagai `bytea`. Kolom `import_documents` di 
 | GET | `/warehouse/{kind}/export` | CSV seluruh hasil dengan filter dan urutan yang sama seperti daftar |
 
 `{kind}` adalah `orders`, `receiving`, atau `shipping`. Server memberi nomor saat penyimpanan. Jangan mengirim nomor buatan klien. Kirim 1–100 item. `notes` opsional. Harga dalam rupiah bulat. Pencarian meliputi nomor dokumen, supplier, tujuan, referensi PO, dan resi. Filter `party` adalah nama supplier atau tujuan yang persis sama. `sort` menerima `number`, `date`, `party`, `qty`, `total`, atau `status`. Ringkasan `summary` menghitung seluruh dokumen untuk jenis tersebut. `receivedToday` berdasarkan tanggal dokumen di zona Asia/Jakarta.
+
+### Supplier
+
+`POST /warehouse/suppliers` menerima `name`, `code`, `email`, `phone` dan `address`. Nama wajib diisi. Jika kode tidak dikirim, server memberi kode berawalan `SUP-AUTO-`. Kode manual unik, disimpan dalam huruf kapital, dan tidak boleh menggunakan awalan tersebut. Status awal `Aktif`.
+
+`PUT /warehouse/suppliers/{code}` menerima `name`, `email`, `phone`, `address`, `status` dan `version` dari direktori. Kode tetap. Jika alamat tidak dikirim, nilai sebelumnya dipertahankan. Baca ulang direktori saat menerima HTTP 409 `STALE_SUPPLIER`. Perubahan nama juga memperbarui referensi pada sparepart dan dokumen gudang. Supplier `Nonaktif` tidak dapat dipilih untuk PO atau sparepart baru.
 
 ### Katalog awal
 
@@ -63,8 +72,10 @@ Content-Type: application/json
 POST /warehouse/parts
 Content-Type: application/json
 
-{"code":"SPL-001","name":"Filter","supplier":"PT Logistik Contoh","price":45000,"stock":0,"minStock":3}
+{"code":"SPL-001","name":"Filter","category":"Filter","supplier":"PT Logistik Contoh","price":45000,"stock":0,"minStock":3}
 ```
+
+Jika `category` tidak disertakan saat membuat barang, kategori awalnya `Lainnya`. Untuk mengubah barang, kirim `name`, `category`, `supplier`, `stock` dan string `version` dari hasil terakhir `GET /warehouse/parts`. Kode, harga, dan stok minimum tetap. Jika menerima HTTP 409 `STALE_PART`, baca ulang barang dan periksa stok terbaru sebelum menyimpan lagi.
 
 ### Pesanan
 
