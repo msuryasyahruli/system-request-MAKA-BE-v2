@@ -262,3 +262,34 @@ func TestWarehouseCatalog(t *testing.T) {
 		t.Fatalf("bad catalog: %+v", parts)
 	}
 }
+
+func TestCatalogEdit(t *testing.T) {
+	base := testServer(t) + "/warehouse"
+	post(t, base+"/suppliers", `{"name":"Supplier A"}`, 201)
+	post(t, base+"/suppliers", `{"name":"Supplier B"}`, 201)
+	post(t, base+"/parts", `{"code":"SP-EDIT","name":"Filter","supplier":"Supplier A","category":"Filter","price":750,"minStock":7,"stock":12}`, 201)
+	type part struct {
+		Name, Supplier, Category, Version string
+		Stock, Price, MinStock            int
+	}
+	read := func() part {
+		body := call(t, "GET", base+"/parts?search=SP-EDIT", "", nil, 200)
+		return decode[struct{ Data []part }](t, body).Data[0]
+	}
+	before := read()
+	if before.Version == "" || before.Category != "Filter" {
+		t.Fatalf("missing category or version: %+v", before)
+	}
+	update := func(fields string, want int) {
+		call(t, "PUT", base+"/parts/SP-EDIT", "application/json", []byte(`{"version":"`+before.Version+`","name":"Busi","category":"Pengapian",`+fields+`}`), want)
+	}
+	update(`"supplier":"Supplier B"`, 422)
+	update(`"supplier":"Supplier B","stock":-1`, 422)
+	update(`"supplier":"Unknown","stock":4`, 422)
+	update(`"supplier":"Supplier B","stock":0`, 200)
+	update(`"supplier":"Supplier A","stock":12`, 409)
+	after := read()
+	if after.Stock != 0 || after.Category != "Pengapian" || after.Name != "Busi" || after.Supplier != "Supplier B" || after.Price != 750 || after.MinStock != 7 || after.Version == before.Version {
+		t.Fatalf("unexpected part after edit: %+v", after)
+	}
+}
