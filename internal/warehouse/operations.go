@@ -119,10 +119,10 @@ func createOrder(ctx context.Context, tx *sql.Tx, v Values) (string, error) {
 	err := tx.QueryRowContext(ctx, `
 		INSERT INTO maka.documents(number,kind,document_date,status,supplier,estimated_date,warehouse,method,notes)
 		SELECT 'PO-' || nextval('maka.po_numbers'),'orders',$1,'Menunggu',name,$3,$4,$5,$6
-		FROM maka.suppliers WHERE name=$2 RETURNING number`,
+		FROM maka.suppliers WHERE name=$2 AND status='Aktif' RETURNING number`,
 		v.Date, v.Supplier, v.EstimatedDate, v.Warehouse, v.Method, v.Notes).Scan(&number)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", invalid("supplier", "Supplier belum terdaftar.")
+		return "", invalid("supplier", "Pilih supplier yang aktif.")
 	}
 	return number, err
 }
