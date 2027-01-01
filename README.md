@@ -33,7 +33,7 @@ SUPABASE_DB_URL=postgresql://postgres.PROJECT_REF:PASSWORD@aws-0-REGION.pooler.s
 
 Simpan URI hanya di backend. Jangan masukkan kredensial ke Git, frontend, atau variabel `VITE_*`. Untuk deployment, gunakan penyimpanan rahasia dari penyedia hosting.
 
-Secara default, koneksi memakai TLS dengan verifikasi sertifikat dan nama host (`verify-full`). Jika host memerlukan CA khusus, unduh sertifikat CA dari pengaturan database Supabase lalu tambahkan parameter `sslrootcert` pada URI, misalnya `?sslrootcert=C:/certs/supabase-ca.crt`.
+Secara default, koneksi memakai TLS dengan verifikasi sertifikat dan nama host (`verify-full`). Untuk session pooler di `*.pooler.supabase.com`, CA Supabase Root 2021 disertakan di binary Go sehingga deployment serverless tidak memerlukan berkas sertifikat terpisah. Jika host memerlukan CA lain, unduh sertifikat CA dari pengaturan database Supabase lalu tambahkan parameter `sslrootcert` pada URI, misalnya `?sslrootcert=C:/certs/supabase-ca.crt`.
 
 Jalankan `go run ./cmd/migrate -check` dari direktori backend untuk memeriksa TLS dan izin tanpa menjalankan migrasi. Jika muncul `x509.UnknownAuthorityError` dan proyek memakai Supabase Root 2021 CA, isi `PGSSLROOTCERT=supabase-prod-ca.crt` di `.env`. File [CA publik Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt) disertakan di direktori backend. Gunakan sertifikat dari dashboard proyek jika penerbitnya berbeda. Biarkan verifikasi TLS aktif.
 

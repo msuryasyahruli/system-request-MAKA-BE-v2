@@ -10,6 +10,7 @@
 *.pfx
 *.crt
 !/supabase-prod-ca.crt
+!/internal/database/supabase-prod-ca.crt
 
 # Go build, debug and test outputs
 /bin/
